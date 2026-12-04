@@ -1,1 +1,7 @@
 
+{
+  "appId": "com.tabungku.app",
+  "appName": "TabungKu",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
