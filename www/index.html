@@ -2267,6 +2267,41 @@
     });
   }
   </script>
-  
+             <script>
+  window.addEventListener('load', () => {
+    const LocalNotifications = window.Capacitor?.Plugins?.LocalNotifications;
+    if (!LocalNotifications) return;
+
+    window.requestNotificationPermission = async function () {
+      const perm = await LocalNotifications.requestPermissions();
+      if (perm.display === 'granted') {
+        if (typeof state !== 'undefined') {
+          state.reminder = state.reminder || {};
+          state.reminder.enabled = true;
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderNotificationUI === 'function') renderNotificationUI();
+        }
+        if (typeof showToast === 'function') showToast('Izin notifikasi sistem Android aktif!');
+      } else {
+        if (typeof showToast === 'function') showToast('Izin notifikasi ditolak di setelan HP', 'error');
+      }
+    };
+
+    window.sendSystemNotification = async function (title, body) {
+      const perm = await LocalNotifications.requestPermissions();
+      if (perm.display !== 'granted') return;
+
+      await LocalNotifications.schedule({
+        notifications: [{
+          id: Math.floor(Date.now() % 100000),
+          title: title || 'Pengingat TabungKu',
+          body: body || 'Waktunya menyisihkan tabungan hari ini!',
+          schedule: { at: new Date(Date.now() + 1000) },
+          smallIcon: 'ic_launcher'
+        }]
+      });
+    };
+  });
+      </script>
 </body>
 </html>
