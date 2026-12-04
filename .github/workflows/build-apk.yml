@@ -24,19 +24,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Dependencies
+      - name: Install Capacitor & Plugins
         run: npm install
 
       - name: Add Android Platform
         run: npx cap add android
 
-      - name: Generate App Icon
+      - name: Tambah Izin Notifikasi Android
         run: |
-          mkdir -p resources
-          cp icon.png resources/icon.png
-          npx capacitor-assets generate --android --iconBackgroundColor '#FFFFFF'
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' $MANIFEST
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />' $MANIFEST
 
-      - name: Sync Web Assets
+      - name: Pasang Ikon Aplikasi
+        run: |
+          if [ -f icon.png ]; then
+            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p android/app/src/main/res/$dir
+              cp icon.png android/app/src/main/res/$dir/ic_launcher.png
+              cp icon.png android/app/src/main/res/$dir/ic_launcher_round.png
+              cp icon.png android/app/src/main/res/$dir/ic_launcher_foreground.png
+            done
+          fi
+
+      - name: Sync Web Assets & Plugins
         run: npx cap sync android
 
       - name: Build Debug APK
@@ -44,10 +55,11 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/TabungKu.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TabungKu-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/TabungKu.apk
           
